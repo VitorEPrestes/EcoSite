@@ -26,7 +26,7 @@ return [
     // Páginas fixas do site para o sitemap.xml (o gerador acrescenta o blog).
     // Ao mudar uma dessas páginas, atualizar o lastmod aqui.
     'sitemap_fixas' => [
-        ['/',                                              '2026-11-22', '1.0'],
+        ['/',                                              '2026-12-03', '1.0'],
         ['/servicos/conservacao-florestas-nativas/',       '2026-11-11', '0.9'],
         ['/servicos/plantio-mudas-restauracao/',           '2026-11-11', '0.9'],
         ['/servicos/paisagismo-jardinagem/',               '2026-11-11', '0.9'],
@@ -36,7 +36,8 @@ return [
         ['/servicos/sistemas-agroflorestais/',             '2026-11-22', '0.9'],
         ['/servicos/educacao-ambiental/',                  '2026-11-22', '0.9'],
         ['/servicos/cercamento-isolamento-areas/',         '2026-11-22', '0.9'],
-        ['/trabalhe-conosco/',                             '2026-11-11', '0.8'],
+        ['/trabalhe-conosco/',                             '2026-12-03', '0.8'],
         ['/trabalhe-conosco/estagio/',                     '2026-11-11', '0.6'],
+        ['/trabalho-decente/',                             '2026-12-03', '0.6'],
     ],
 ];
