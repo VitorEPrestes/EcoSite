@@ -339,7 +339,7 @@ document.addEventListener('DOMContentLoaded', function () {
   if (new URLSearchParams(location.search).get('naocontar')) {
     recusar();
     var ok = document.createElement('div');
-    ok.className = 'cookies-aviso';
+    ok.className = 'cookies-aviso cookies-nota';
     ok.innerHTML = '<p>Pronto: as visitas deste navegador não serão contadas.</p>';
     document.body.appendChild(ok);
     setTimeout(function () { ok.remove(); }, 6000);
