@@ -32,7 +32,8 @@ Logo depois: `php _gerador/gerar-loja.php` (linha de comando; código 0 = ok; di
 | `titulo` | obrigatório para publicar, **até 110** caracteres (sem mínimo) |
 | `resumo` | obrigatório para publicar, **até 200** caracteres (sem mínimo) |
 | `descricao` | **obrigatória para publicar**, texto simples no formato do blog (parágrafos, `## `, listas, `**negrito**`, links), **até 8000** caracteres (sem mínimo); imagens no meio do texto não são aceitas |
-| `categoria` | muda: `arvores-nativas`, `frutiferas-nativas`, `ornamentais-nativas`; treinamento: `restauracao`, `viveiro`, `gestao` (lista em `_gerador/config.php`) |
+| `categoria` | identificador da categoria (letras minúsculas, números e hífen). As categorias são cadastradas no Sistema Ecotec |
+| `categoria_nome` | nome exibido, até 60 caracteres. Sem ele, só valem as categorias de `_gerador/config.php` |
 | `preco_centavos` | inteiro > 0, ou `null` = "Preço sob consulta" (0 é recusado) |
 | `unidade` | 1–40 caracteres ("muda", "acesso") |
 | `disponibilidade` | `disponivel`, `sob_encomenda` ou `esgotado`. **O site nunca recebe nem mostra quantidade.** Para mudas ligadas ao Viveiro, o sistema calcula este valor a partir do saldo do Viveiro e roda o gerador de novo quando o saldo muda |

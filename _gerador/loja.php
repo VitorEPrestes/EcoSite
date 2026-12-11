@@ -160,8 +160,19 @@ function validar_produto(array $p, string $raiz, array $cfg): array
     $alt     = $texto('imagem_alt', 5, 200);
 
     $categoria = $p['categoria'] ?? null;
-    if (!is_string($categoria) || !isset($cfgTipo['categorias'][$categoria])) {
-        $erros[] = 'categoria deve ser uma de: ' . implode(', ', array_keys($cfgTipo['categorias']));
+    // Categorias criadas no Sistema Ecotec chegam com o nome junto (categoria_nome).
+    $categoriaNome = $p['categoria_nome'] ?? null;
+    $categoriaNome = is_string($categoriaNome) ? trim($categoriaNome) : '';
+    if ($categoriaNome !== '' && (mb_strlen($categoriaNome, 'UTF-8') > 60 || preg_match('/[\x00-\x1F\x7F]/', $categoriaNome))) {
+        $erros[] = 'categoria_nome deve ter até 60 caracteres, sem quebra de linha';
+    }
+    if ($categoriaNome === '' && is_string($categoria)) {
+        $categoriaNome = $cfgTipo['categorias'][$categoria] ?? '';
+    }
+    if (!is_string($categoria) || $categoria === 'todos' || strlen($categoria) > 60
+        || !preg_match('/^[a-z0-9]+(-[a-z0-9]+)*$/D', $categoria) || $categoriaNome === '') {
+        $erros[] = 'categoria deve ser uma de: ' . implode(', ', array_keys($cfgTipo['categorias']))
+            . ', ou uma categoria nova (letras minúsculas, números e hífen) com categoria_nome';
     }
 
     $disp = $p['disponibilidade'] ?? null;
@@ -287,6 +298,7 @@ function validar_produto(array $p, string $raiz, array $cfg): array
         'resumo'          => $resumo,
         'corpo_html'      => $corpoHtml,
         'categoria'       => $categoria,
+        'categoria_nome'  => $categoriaNome,
         'preco'           => $preco,
         'unidade'         => $unidade,
         'disponibilidade' => $disp,
@@ -359,7 +371,7 @@ final class ModeloLoja
     public function cartao(array $p, bool $comCategoria): string
     {
         $t = $this->cfg['loja']['tipos'][$p['tipo']];
-        $nomeCat = h($t['categorias'][$p['categoria']]);
+        $nomeCat = h($p['categoria_nome']);
         $dataCat = $comCategoria ? ' data-category="' . h($p['categoria']) . '"' : '';
         $seta = $this->m->icone('arrow-right');
         $img = h($this->versaoImg($p));
@@ -398,14 +410,16 @@ HTML;
             'meta_extra' => $produtos ? '' : "  <meta name=\"robots\" content=\"noindex, follow\">\n",
         ]);
 
-        $presentes = array_values(array_unique(array_column($produtos, 'categoria')));
+        // Um botão por categoria presente: as do config primeiro, depois as novas por nome.
+        $presentes = array_column($produtos, 'categoria_nome', 'categoria');
+        $ordem = array_intersect_key($t['categorias'], $presentes);
+        $novas = array_diff_key($presentes, $t['categorias']);
+        asort($novas);
         $botoes = '';
         if (count($presentes) > 1) {
             $b = ['        <button type="button" class="blog-filter-btn active" data-filter="todos">Todos</button>'];
-            foreach ($t['categorias'] as $valor => $nome) {
-                if (in_array($valor, $presentes, true)) {
-                    $b[] = '        <button type="button" class="blog-filter-btn" data-filter="' . h($valor) . '">' . h($nome) . '</button>';
-                }
+            foreach (array_keys($ordem + $novas) as $valor) {
+                $b[] = '        <button type="button" class="blog-filter-btn" data-filter="' . h((string)$valor) . '">' . h($presentes[$valor]) . '</button>';
             }
             $botoes = "      <div class=\"blog-filters\" role=\"group\" aria-label=\"Filtrar por categoria\">\n" . implode("\n", $b) . "\n      </div>\n";
         }
@@ -471,7 +485,7 @@ HTML . $this->m->rodape();
         $t = $this->cfg['loja']['tipos'][$p['tipo']];
         $secao = $t['secao'];
         $url = $this->m->url("/$secao/{$p['slug']}/");
-        $nomeCat = $t['categorias'][$p['categoria']];
+        $nomeCat = $p['categoria_nome'];
         $imgAbs = $this->m->url($this->versaoImg($p));
         $wa = $this->cfg['loja']['whatsapp'];
         $ehCurso = $p['tipo'] === 'treinamento';
