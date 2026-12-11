@@ -305,11 +305,12 @@ document.addEventListener('DOMContentLoaded', function () {
     aviso.setAttribute('role', 'dialog');
     aviso.setAttribute('aria-label', 'Aviso de cookies');
     aviso.innerHTML =
-      '<p><strong>Podemos anotar a sua visita?</strong> Com um cookie, vemos quais páginas e botões são mais usados para melhorar o site.</p>' +
-      '<details><summary>Saiba mais</summary><p>Se aceitar, a Ecotec (CNPJ 26.181.912/0001-09) registra, ligados a um código aleatório: páginas abertas, ' +
-      'cliques, tempo e rolagem, horário, tipo de aparelho e o site de onde você veio. Não guardamos o seu IP junto desses registros nem o que você digita. ' +
-      'Eles são apagados depois de 6 meses sem uso. Você pode mudar de ideia em "Preferências de cookies", no fim da página, ' +
-      'e os registros são excluídos. Dúvidas: ecotec@ecotecsolucoes.com.br.</p></details>' +
+      '<div class="cookies-texto"><p>Usamos cookies para entender como o site é usado e melhorá-lo. Se você aceitar, registramos as páginas que visita ' +
+      'e os botões em que clica, sem guardar o seu nome nem o que você digita.</p>' +
+      '<details><summary>Saiba mais</summary><p>Os registros ficam ligados a um código aleatório guardado no seu navegador: páginas abertas, cliques, ' +
+      'tempo de permanência, tipo de aparelho e o site de onde você veio. Não guardamos o seu IP junto desses dados, e eles são apagados após 6 meses. ' +
+      'Você pode mudar a sua escolha a qualquer momento em “Preferências de cookies”, no rodapé, e os registros ligados ao seu código são excluídos. ' +
+      'Responsável: Ecotec Soluções Ambientais LTDA (CNPJ 26.181.912/0001-09), ecotec@ecotecsolucoes.com.br.</p></details></div>' +
       '<div class="cookies-botoes"><button type="button" data-r="nao">Recusar</button><button type="button" data-r="sim">Aceitar</button></div>';
     aviso.addEventListener('click', function (e) {
       var resposta = e.target.getAttribute('data-r');
