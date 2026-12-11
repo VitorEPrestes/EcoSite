@@ -419,6 +419,9 @@ final class Modelo
         if ($c === false) {
             throw new ErroBlog("Modelo ausente: _gerador/modelos/$nome");
         }
+        if (($this->cfg['loja']['menu_em_breve'] ?? true) === false) {
+            $c = str_replace(' <span class="nav-breve">Em breve</span>', '', $c);
+        }
         return rtrim($c, "\n");
     }
 
@@ -444,6 +447,7 @@ final class Modelo
         $css = $this->versao('css/style.css');
         $metaExtra = $o['meta_extra'] ?? '';
         $ld = $o['json_ld'] ?? '';
+        $imgH = $o['img_h'] ?? 900;
         return <<<HTML
 <!DOCTYPE html>
 <html lang="pt-BR">
@@ -462,7 +466,7 @@ final class Modelo
   <meta property="og:description" content="{$o['descricao']}">
   <meta property="og:image" content="{$o['imagem']}">
   <meta property="og:image:width" content="1600">
-  <meta property="og:image:height" content="900">
+  <meta property="og:image:height" content="{$imgH}">
   <meta name="twitter:card" content="summary_large_image">
   <script>document.documentElement.classList.add('js')</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -685,7 +689,8 @@ HTML;
 HTML . $this->rodape();
     }
 
-    public function sitemap(array $posts): string
+    /** @param array<int,array{0:string,1:string,2:string}> $extras páginas além das fixas e do blog (ex.: loja) */
+    public function sitemap(array $posts, array $extras = []): string
     {
         $urls = [];
         $add = function (string $caminho, string $lastmod, string $prio) use (&$urls) {
@@ -701,6 +706,9 @@ HTML . $this->rodape();
         usort($porSlug, fn($a, $b) => strcmp($a['slug'], $b['slug']));
         foreach ($porSlug as $p) {
             $add("/blog/{$p['slug']}/", $p['atualizado'], '0.6');
+        }
+        foreach ($extras as [$caminho, $lastmod, $prio]) {
+            $add($caminho, $lastmod, $prio);
         }
         return "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
             . "<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n"
@@ -828,7 +836,7 @@ function gerar_blog(string $raiz, array $cfg): array
         $arquivos["blog/{$p['slug']}/index.html"] = $modelo->post($p, $imgs[$p['slug']], $outros, $imgs);
     }
     $arquivos['blog/destaques.json'] = $modelo->destaques($posts, $imgs);
-    $arquivos['sitemap.xml'] = $modelo->sitemap($posts);
+    $arquivos['sitemap.xml'] = $modelo->sitemap($posts, function_exists('loja_extras_sitemap') ? loja_extras_sitemap($raiz, $cfg) : []);
 
     // Confere permissão de todos os destinos antes de gravar o primeiro arquivo.
     foreach (array_keys($arquivos) as $caminho) {

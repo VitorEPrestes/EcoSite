@@ -112,6 +112,37 @@ document.addEventListener('DOMContentLoaded', function () {
       .catch(function () { /* mantém os cartões fixos */ });
   }
 
+  // ----- Loja: quantidade, total estimado e link do WhatsApp -----
+  document.querySelectorAll('.loja-compra[data-modelo]').forEach(function (box) {
+    var input = box.querySelector('input[name="qtd"]');
+    var link = box.querySelector('[data-loja-wa]');
+    var total = box.querySelector('[data-loja-total]');
+    var preco = parseInt(box.getAttribute('data-preco'), 10);
+    if (!input || !link) return;
+
+    function quantidade() {
+      var min = parseInt(input.min, 10) || 1;
+      var q = parseInt(input.value, 10);
+      if (!q || q < min) q = min;
+      if (q > 9999) q = 9999;
+      return q;
+    }
+
+    function atualizar() {
+      var q = quantidade();
+      var msg = (box.getAttribute('data-modelo') || '').replace('{qtd}', q);
+      link.href = 'https://wa.me/' + box.getAttribute('data-whatsapp') + '?text=' + encodeURIComponent(msg);
+      if (total && preco) {
+        total.textContent = (q * preco / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+      }
+    }
+
+    input.addEventListener('input', atualizar);
+    input.addEventListener('change', function () { input.value = quantidade(); atualizar(); });
+    input.addEventListener('keydown', function (e) { if (e.key === 'Enter') e.preventDefault(); });
+    atualizar();
+  });
+
   // ----- Formulário de contato (abre o e-mail pré-preenchido) -----
   var contatoForm = document.querySelector('.contato-form[data-email]');
 

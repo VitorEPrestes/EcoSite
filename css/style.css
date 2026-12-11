@@ -1338,3 +1338,83 @@ html:not(.js) .oe-wrap { grid-template-columns: 1fr; }
 .servico-card:hover .servico-media img { transform: scale(1.04); }
 .servico-media.is-empty { background: linear-gradient(135deg, var(--green-pale), #eef7ef); }
 .servico-card > i { margin-top: -31px; position: relative; z-index: 1; box-shadow: 0 0 0 5px var(--white); }
+
+/* Feedback de carregamento das imagens: o fundo do quadro pulsa até a foto
+   aparecer (a foto, já carregada, cobre o fundo). Serve também para a loja. */
+@keyframes img-shimmer {
+  0%   { background-position: 100% 0; }
+  100% { background-position: -100% 0; }
+}
+.blog-card-image,
+.post-cover,
+.servico-media:not(.is-empty),
+.loja-media {
+  background-color: var(--green-pale);
+  background-image: linear-gradient(100deg, var(--green-pale) 30%, #f1faf2 50%, var(--green-pale) 70%);
+  background-size: 200% 100%;
+  animation: img-shimmer 1.4s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .blog-card-image,
+  .post-cover,
+  .servico-media:not(.is-empty),
+  .loja-media { animation: none; }
+}
+
+/* ---------- Loja: mudas e treinamentos UniEco ---------- */
+.loja-card-linha { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .7rem; margin-bottom: 1rem !important; }
+.loja-preco { font-family: 'Montserrat', sans-serif; font-weight: 800; font-size: 1.15rem; color: var(--green-deep); }
+.loja-preco-consulta { font-size: 1rem; color: var(--gray-text); font-weight: 700; }
+.loja-unidade { font-size: .85rem; color: var(--gray-text); }
+.loja-selo { display: inline-block; padding: .15rem .65rem; border-radius: 999px; font-size: .74rem; font-weight: 700; letter-spacing: .02em; background: var(--green-pale); color: var(--green-deep); }
+.loja-selo-sob_encomenda { background: var(--cream); color: var(--brown); }
+.loja-selo-esgotado { background: #f1e3e0; color: #8a2f20; }
+.loja-aviso { margin-top: 1.4rem; font-size: .85rem; color: var(--gray-text); text-align: center; }
+
+.post-cover.loja-cover { aspect-ratio: 4 / 3; max-width: 560px; margin-left: auto; margin-right: auto; }
+.loja-compra { background: var(--gray-light); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 1.5rem; margin-bottom: 2.2rem; }
+.loja-compra .loja-aviso { text-align: left; margin: 1rem 0 0; }
+.loja-linha-preco { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .8rem; margin-bottom: 1rem; }
+.loja-linha-preco .loja-preco { font-size: 1.6rem; }
+.loja-qtd { display: flex; align-items: center; gap: .8rem; font-weight: 700; font-size: .95rem; margin-bottom: .8rem; }
+.loja-qtd input { width: 6rem; padding: .6rem .8rem; border: 1px solid var(--line); border-radius: 10px; font: inherit; background: var(--white); }
+.loja-qtd input:focus-visible { outline: 3px solid var(--green-light); outline-offset: 1px; }
+.loja-total { margin-bottom: 1rem; color: var(--gray-text); }
+.loja-total strong { color: var(--green-deep); }
+.loja-botoes { display: flex; flex-wrap: wrap; gap: .8rem; }
+.loja-detalhes { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1rem; margin: 0 0 2.2rem; }
+.loja-detalhes > div { background: var(--white); border: 1px solid var(--line); border-radius: var(--radius); padding: .9rem 1.1rem; }
+.loja-detalhes dt { font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--green-medium); margin-bottom: .2rem; }
+.loja-detalhes dd { margin: 0; color: var(--ink); font-size: .98rem; }
+.loja-bloco { margin: 2.2rem 0; }
+.loja-bloco h2 { margin-bottom: 1rem; font-size: 1.45rem; padding-left: 1rem; border-left: 4px solid var(--green-light); }
+.loja-bloco ul { padding-left: 1.4rem; list-style: disc; }
+.loja-bloco li { margin-bottom: .5rem; line-height: 1.75; color: #38453f; }
+.loja-bloco li::marker { color: var(--green-medium); }
+.loja-passos { padding-left: 1.4rem; list-style: decimal; }
+@media (max-width: 520px) {
+  .loja-botoes .btn { width: 100%; }
+  .loja-compra { padding: 1.2rem; }
+}
+
+/* Selo "Em breve" no menu e painel das listas da loja sem produtos */
+.nav-breve {
+  display: inline-block; margin-left: .35rem; padding: .05rem .5rem; border: 1px solid currentColor; border-radius: 999px;
+  font-size: .62rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; line-height: 1.5;
+  vertical-align: middle; opacity: .8;
+}
+.loja-embreve { max-width: 640px; margin: 1rem auto 2rem; padding: 3rem 2rem; text-align: center; background: var(--gray-light); border: 1px solid var(--line); border-radius: var(--radius-lg); }
+.loja-embreve .eyebrow { justify-content: center; }
+.loja-embreve h2 { margin: .4rem 0 1rem; font-size: clamp(1.4rem, 3vw, 1.9rem); }
+.loja-embreve p { margin-bottom: 1.6rem; color: var(--gray-text); }
+
+/* Páginas de texto legal (política de privacidade, termos de venda) */
+.legal-content { max-width: 780px; margin: 0 auto; padding: 3.5rem 1.5rem 4rem; }
+.legal-content .legal-atualizado { color: var(--gray-text); font-size: .9rem; margin-bottom: 2rem; }
+.legal-content h2 { margin: 2.2rem 0 .8rem; font-size: 1.3rem; padding-left: 1rem; border-left: 4px solid var(--green-light); }
+.legal-content p, .legal-content li { font-size: 1.02rem; line-height: 1.75; color: #38453f; }
+.legal-content p { margin-bottom: 1rem; }
+.legal-content ul { margin: 0 0 1.2rem; padding-left: 1.4rem; list-style: disc; }
+.legal-content li { margin-bottom: .4rem; }
+.legal-content li::marker { color: var(--green-medium); }
+.legal-content a { color: var(--green-dark); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }

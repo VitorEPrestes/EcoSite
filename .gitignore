@@ -4,3 +4,10 @@
 !/blog/posts/
 /assets/images/blog/
 /sitemap.xml
+
+# Loja: gerada na VPS pelo _gerador/gerar-loja.php (ver LOJA-INTEGRACAO.md).
+# Os dados e as fotos vêm do Sistema Ecotec; o backup da VPS precisa incluir estas pastas.
+/mudas/
+/unieco/
+/loja/
+/assets/images/loja/

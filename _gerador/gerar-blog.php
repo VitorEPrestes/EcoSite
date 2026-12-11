@@ -23,6 +23,7 @@ if (PHP_SAPI !== 'cli') {
 }
 
 require __DIR__ . '/blog.php';
+require __DIR__ . '/loja.php';
 
 $raiz = dirname(__DIR__);
 $cfg = require __DIR__ . '/config.php';
