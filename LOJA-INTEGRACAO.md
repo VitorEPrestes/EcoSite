@@ -29,13 +29,13 @@ Logo depois: `php _gerador/gerar-loja.php` (linha de comando; código 0 = ok; di
 |---|---|
 | `slug` | minúsculas, números e hífen, até 60 caracteres; igual ao nome do arquivo; não muda depois de publicado |
 | `tipo` | `muda` ou `treinamento` |
-| `titulo` | 10–110 caracteres |
-| `resumo` | 60–200 caracteres |
-| `descricao` | texto simples no formato do blog (parágrafos, `## `, listas, `**negrito**`, links); vazio = usa o resumo. Imagens no meio do texto não são aceitas |
+| `titulo` | obrigatório para publicar, **até 110** caracteres (sem mínimo) |
+| `resumo` | obrigatório para publicar, **até 200** caracteres (sem mínimo) |
+| `descricao` | **obrigatória para publicar**, texto simples no formato do blog (parágrafos, `## `, listas, `**negrito**`, links), **até 8000** caracteres (sem mínimo); imagens no meio do texto não são aceitas |
 | `categoria` | muda: `arvores-nativas`, `frutiferas-nativas`, `ornamentais-nativas`; treinamento: `restauracao`, `viveiro`, `gestao` (lista em `_gerador/config.php`) |
 | `preco_centavos` | inteiro > 0, ou `null` = "Preço sob consulta" (0 é recusado) |
 | `unidade` | 1–40 caracteres ("muda", "acesso") |
-| `disponibilidade` | `disponivel`, `sob_encomenda` ou `esgotado`. **O site nunca recebe nem mostra quantidade** |
+| `disponibilidade` | `disponivel`, `sob_encomenda` ou `esgotado`. **O site nunca recebe nem mostra quantidade.** Para mudas ligadas ao Viveiro, o sistema calcula este valor a partir do saldo do Viveiro e roda o gerador de novo quando o saldo muda |
 | `pedido_minimo` | inteiro 1–9999 (padrão 1) |
 | `imagem` | exatamente `assets/images/loja/<slug>.jpg` |
 | `imagem_alt` | 5–200 caracteres |
@@ -43,7 +43,7 @@ Logo depois: `php _gerador/gerar-loja.php` (linha de comando; código 0 = ok; di
 | `publicado` | falso = rascunho (sem página e fora do sitemap) |
 | `atualizado_em` | `AAAA-MM-DD` (opcional; sem ele vale a data do arquivo) |
 
-Só muda (opcionais): `nome_cientifico` (até 180), `porte` (até 120), `uso` (até 200). Só treinamento (opcionais): `carga_horaria`, `modalidade`, `validade_acesso_dias` (0–9999), `certificado` (bool), `conteudo` (até 40 itens de até 300 caracteres), `publico_alvo` (até 300). `checkout.provedor` até 60 caracteres. Estes limites são os mesmos do cadastro do Sistema Ecotec.
+Só muda (opcionais): `nome_cientifico` (até 180), `porte` (até 120), `uso` (até 200). Só treinamento (opcionais): `carga_horaria`, `modalidade`, `validade_acesso_dias` (0–9999), `certificado` (bool), `conteudo` (até 40 itens de até 300 caracteres), `publico_alvo` (até 300), `inclui` (combo: até 30 itens `{"titulo": "...", "carga_horaria": 8 ou null}`; o site mostra "Este pacote inclui" com a lista). O site nunca recebe identificadores internos da UniEco nem matrícula de ninguém. `checkout.provedor` até 60 caracteres. Estes limites são os mesmos do cadastro do Sistema Ecotec.
 
 Produto **publicado cujo arquivo de foto ainda não está no site** fica de fora com um `aviso:` (a foto pode estar chegando do SharePoint) e não bloqueia os outros. Qualquer outro erro num produto publicado bloqueia a geração inteira e diz qual produto e qual campo.
 

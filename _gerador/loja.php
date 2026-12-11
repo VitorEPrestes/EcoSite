@@ -125,7 +125,9 @@ function validar_produto(array $p, string $raiz, array $cfg): array
         }
         $n = mb_strlen($v);
         if ($n < $min || $n > $max) {
-            $erros[] = "$campo deve ter de $min a $max caracteres (tem $n)";
+            $erros[] = $min <= 1
+                ? "$campo deve ter no máximo $max caracteres (tem $n)"
+                : "$campo deve ter de $min a $max caracteres (tem $n)";
         }
         return $v;
     };
@@ -152,8 +154,8 @@ function validar_produto(array $p, string $raiz, array $cfg): array
     }
     $cfgTipo = $lj['tipos'][$tipo];
 
-    $titulo  = $texto('titulo', 10, 110);
-    $resumo  = $texto('resumo', 60, 200);
+    $titulo  = $texto('titulo', 1, 110);
+    $resumo  = $texto('resumo', 1, 200);
     $unidade = $texto('unidade', 1, 40);
     $alt     = $texto('imagem_alt', 5, 200);
 
@@ -206,21 +208,21 @@ function validar_produto(array $p, string $raiz, array $cfg): array
         }
     }
 
-    // Descrição: texto simples no formato do blog; sem ela, vale o resumo.
+    // Descrição: texto simples no formato do blog; obrigatória na publicação.
     $descricao = $p['descricao'] ?? null;
     $corpoHtml = '';
-    if (is_string($descricao) && trim($descricao) !== '') {
-        if (!mb_check_encoding($descricao, 'UTF-8') || preg_match('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/', $descricao)) {
-            $erros[] = 'descricao tem caracteres inválidos';
-        } else {
-            try {
-                $corpoHtml = corpo_para_html($descricao, $slug, $raiz);
-            } catch (ErroBlog $e) {
-                $erros[] = $e->getMessage();
-            }
+    if (!is_string($descricao) || trim($descricao) === '') {
+        $erros[] = 'descricao é obrigatória';
+    } elseif (!mb_check_encoding($descricao, 'UTF-8') || preg_match('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/', $descricao)) {
+        $erros[] = 'descricao tem caracteres inválidos';
+    } elseif (mb_strlen($descricao) > 8000) {
+        $erros[] = 'descricao deve ter no máximo 8000 caracteres (tem ' . mb_strlen($descricao) . ')';
+    } else {
+        try {
+            $corpoHtml = corpo_para_html($descricao, $slug, $raiz);
+        } catch (ErroBlog $e) {
+            $erros[] = $e->getMessage();
         }
-    } elseif ($resumo !== null) {
-        $corpoHtml = '<p>' . h($resumo) . '</p>';
     }
 
     // Campos opcionais próprios de cada tipo.
@@ -253,6 +255,25 @@ function validar_produto(array $p, string $raiz, array $cfg): array
             }
         }
         $extra['conteudo'] = $itens;
+
+        // Combo: lista dos treinamentos incluídos (só texto; o site não recebe nada interno da UniEco).
+        $inclui = $p['inclui'] ?? [];
+        $incluidos = [];
+        if (!is_array($inclui) || count($inclui) > 30) {
+            $erros[] = 'inclui deve ser uma lista de até 30 treinamentos';
+        } else {
+            foreach ($inclui as $i) {
+                $tit = is_array($i) ? ($i['titulo'] ?? null) : null;
+                $ch = is_array($i) ? ($i['carga_horaria'] ?? null) : null;
+                if (!is_string($tit) || trim($tit) === '' || mb_strlen($tit) > 110 || preg_match('/[\x00-\x1F\x7F]/', $tit)
+                    || ($ch !== null && (!is_int($ch) || $ch < 1 || $ch > 2000))) {
+                    $erros[] = 'inclui tem item inválido (titulo de 1 a 110 caracteres; carga_horaria inteira opcional)';
+                    break;
+                }
+                $incluidos[] = ['titulo' => trim($tit), 'carga_horaria' => $ch];
+            }
+        }
+        $extra['inclui'] = $incluidos;
     }
 
     if ($erros) {
@@ -596,6 +617,11 @@ HTML;
         if ($ehCurso && $e['conteudo']) {
             $li = implode("\n", array_map(fn($i) => '        <li>' . h($i) . '</li>', $e['conteudo']));
             $conteudo = "    <section class=\"loja-bloco\">\n      <h2>O que você vai aprender</h2>\n      <ul>\n$li\n      </ul>\n    </section>\n";
+        }
+
+        if ($ehCurso && !empty($e['inclui'])) {
+            $li = implode("\n", array_map(fn($i) => '        <li>' . h($i['titulo']) . ($i['carga_horaria'] ? ' (' . $i['carga_horaria'] . ' h)' : '') . '</li>', $e['inclui']));
+            $conteudo = "    <section class=\"loja-bloco\">\n      <h2>Este pacote inclui</h2>\n      <ul>\n$li\n      </ul>\n    </section>\n" . $conteudo;
         }
 
         $passos = '';
